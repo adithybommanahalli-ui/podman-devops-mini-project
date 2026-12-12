@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Service monitor | DevOps Lab</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6f8;color:#152e39;font:16px/1.5 "Segoe UI",sans-serif}
+header{background:#112e38;color:white}
+nav,main{max-width:1060px;margin:auto;padding:0 28px}
+nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+nav{min-height:72px;padding-block:14px}
+strong{font-size:20px}
+a{color:inherit;text-underline-offset:4px}
+nav a{font-size:15px;color:#c2efdf}
+h1{font-size:clamp(32px,5vw,46px);letter-spacing:-1.6px;line-height:1.15;margin:6px 0}
+h2{font-size:20px;margin:0}
+p{margin:6px 0;color:#536a76}
+main{padding-block:32px}
+small{font-size:13px;letter-spacing:1.5px;color:#116554;font-weight:700}
+button,select{font:inherit;padding:10px 16px;border:1px solid #cedbdf;border-radius:8px;background:white;color:#183441;cursor:pointer}
+button{background:#076654;color:white;border-color:#076654;font-weight:600}
+button:hover{background:#014c3e}
+button:disabled{opacity:.65}
+section{margin-top:22px;background:white;border:1px solid #d7e2e4;border-radius:14px;padding:22px 26px}
+#state{font-size:25px;font-weight:650}
+.good{color:#087456}.bad{color:#a02c22}
+#state:before{content:"";display:inline-block;background:currentColor;border-radius:50%;width:12px;height:12px;margin-right:12px}
+#history{display:flex;align-items:flex-end;height:54px;gap:4px;margin:16px 0 7px}
+#history i{flex:1;background:#e8edef;height:100%;border-radius:3px}
+#history .good{background:#21a17e}
+#history .bad{background:#d25544}
+.note{font-size:14px;color:#536a76}
+pre{background:#112e38;color:#bdf6dc;padding:18px;border-radius:9px;overflow:auto;font:16px/1.5 Consolas,monospace;margin-bottom:0}
+form{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:580px){main,nav{padding-inline:16px}section{padding:18px}form{width:100%}select{flex:1}}
+</style>
+<header><nav><strong>DevOps Lab</strong><a href="https://github.com/adithybommanahalli-ui/podman-devops-mini-project/actions" target="_blank" rel="noopener">GitHub Actions ↗</a></nav></header>
+<main>
+<div class="row"><div><small>NODE.JS WEB SERVICE</small><h1>Service monitor</h1><p id="host"></p></div><button id="refresh">Check health</button></div>
+<section>
+<div class="row"><div id="state" role="status">Checking service</div><span id="latency"></span></div>
+<div id="history" aria-hidden="true"></div>
+<div class="row note"><span id="count"></span><span>GET /health · Every 5 seconds</span></div>
+</section>
+<section>
+<div class="row"><h2>Endpoint inspector</h2>
+<form><select aria-label="Request path"><option value="/">GET /</option><option value="/health">GET /health</option><option value="/missing">GET /missing</option></select><button>Send request</button></form></div>
+<pre aria-live="polite"></pre>
+</section>
+</main>
+<script>
+const find = selector => document.querySelector(selector);
+find('#host').textContent = location.origin;
+const historyResults = [];
+async function request(path) {
+  const response = await fetch(path, {
+    headers: {Accept:'application/json'},
+    cache:'no-store',
+    signal:AbortSignal.timeout(4000)
+  });
+  return {code:response.status, body:await response.json()};
+}
+async function checkHealth() {
+  const button = find('#refresh');
+  if (button.disabled) return;
+  button.disabled = true;
+  const start = performance.now();
+  let healthy = false;
+  try {
+    const {code,body} = await request('/health');
+    healthy = code === 200 && body.status === 'ok';
+    find('#latency').textContent = 'HTTP ' + code + ' · ' + Math.round(performance.now()-start) + ' ms';
+  } catch {
+    find('#latency').textContent = 'Check failed';
+  }
+  find('#state').className = healthy ? 'good' : 'bad';
+  find('#state').textContent = healthy ? 'Service healthy' : 'Service unavailable';
+  historyResults.push(healthy);
+  if (historyResults.length > 30) historyResults.shift();
+  const bars = Array.from({length:30}, (_,index) => {
+    const bar = document.createElement('i');
+    if (index < historyResults.length) bar.className = historyResults[index] ? 'good' : 'bad';
+    return bar;
+  });
+  find('#history').replaceChildren(...bars);
+  find('#count').textContent = historyResults.filter(Boolean).length + ' of ' + historyResults.length + ' recent checks passed';
+  button.disabled = false;
+}
+async function inspectEndpoint() {
+  const button = find('form button');
+  button.disabled = true;
+  const path = find('select').value;
+  try {
+    const {code,body} = await request(path);
+    find('pre').textContent = 'GET ' + path + '    HTTP ' + code + '\n' + JSON.stringify(body,null,2);
+  } catch {
+    find('pre').textContent = 'Request failed. Check the service connection.';
+  }
+  button.disabled = false;
+}
+find('#refresh').onclick = checkHealth;
+find('form').onsubmit = event => {event.preventDefault(); inspectEndpoint()};
+checkHealth();
+inspectEndpoint();
+setInterval(checkHealth,5000);
+</script>
+</html>

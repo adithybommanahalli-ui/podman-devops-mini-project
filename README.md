@@ -19,3 +19,7 @@ bash scripts/demo.sh
 ```
 
 The script uses host port 18000 by default. Set `DEMO_PORT` to an unused port if needed. For a live demo after the script ends, start the image separately using `podman run --rm -p 127.0.0.1:18000:8000 "$DEMO_IMAGE"`.
+
+## Browser demonstration
+
+With Node.js 24 installed, run `node server.js` and open http://127.0.0.1:8000/ in a browser. The monitor probes /health every five seconds. Use the endpoint inspector to compare the JSON responses for /, /health and /missing. The home route serves HTML to browser requests and retains JSON for API clients.

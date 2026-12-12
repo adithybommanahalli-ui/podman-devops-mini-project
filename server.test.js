@@ -45,3 +45,10 @@ test('unknown routes return 404', async () => {
   assert.equal(response.status, 404);
   assert.deepEqual(await response.json(), { error: 'Not found' });
 });
+
+test('browser requests receive the service monitor', async () => {
+  const response = await fetch(base, { headers: { Accept: 'text/html' } });
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get('content-type'), /^text\/html/);
+  assert.match(await response.text(), /<h1>Service monitor<\/h1>/);
+});
