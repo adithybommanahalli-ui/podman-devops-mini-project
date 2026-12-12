@@ -3,7 +3,7 @@ import { createServer } from 'node:http';
 const server = createServer((request, response) => {
   const path = request.url.split('?')[0];
   const routes = {
-    '/': { message: 'DevOps demo is running' },
+    '/': { message: 'Changed response for CI failure demo' },
     '/health': { status: 'ok' },
   };
   const knownRoute = Object.hasOwn(routes, path);
