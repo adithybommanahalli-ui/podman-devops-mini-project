@@ -21,3 +21,5 @@ const server = createServer((request, response) => {
 server.listen(Number(process.env.PORT ?? 8000), process.env.HOST ?? '127.0.0.1', () => {
   console.log(JSON.stringify({ event: 'listening', port: server.address().port }));
 });
+
+process.once('SIGTERM', () => server.close());
