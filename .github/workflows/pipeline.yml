@@ -1,0 +1,36 @@
+name: Podman DevOps demo
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  pipeline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      DEMO_IMAGE: localhost/devops-demo:${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Test the application
+        run: npm test
+      - name: Build and archive the image with Podman
+        run: |
+          podman --version
+          podman build --tag "$DEMO_IMAGE" .
+          podman save --format oci-archive --output devops-demo.tar "$DEMO_IMAGE"
+      - name: Upload the image
+        uses: actions/upload-artifact@v4
+        with:
+          name: devops-image
+          path: devops-demo.tar
+      - name: Deploy, monitor, and check recovery
+        run: bash scripts/demo.sh
+      - name: Upload monitoring evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: deployment-evidence
+          path: evidence/
+          if-no-files-found: ignore

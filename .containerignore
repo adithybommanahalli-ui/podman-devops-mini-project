@@ -1,0 +1,5 @@
+.git
+.github
+evidence
+*.tar
+node_modules

@@ -1,0 +1,21 @@
+# Podman DevOps mini project
+
+Every push or pull request runs the Node.js HTTP tests. Passing runs build an OCI image with Podman, retain the archive, and deploy the image to a temporary GitHub-hosted Linux runner. The demo records the HTTP response, Podman health status, application logs, an intentional stop, and successful recovery.
+
+## Local tests
+
+Run `node --test` with Node.js 24. No dependency installation is needed.
+
+## Demo in GitHub Actions
+
+Open the **Podman DevOps demo** workflow. In a successful run, expand **Deploy, monitor, and check recovery**. Download **deployment-evidence** to review logs and **devops-image** to obtain the OCI archive. The image tag contains the run's commit SHA. The test deployment is reachable from the runner during the job. The container is removed when that job ends.
+
+## Repeat the demo on a Linux host with Podman
+
+```bash
+export DEMO_IMAGE=localhost/devops-demo:local
+podman build -t "$DEMO_IMAGE" .
+bash scripts/demo.sh
+```
+
+The script uses host port 18000 by default. Set `DEMO_PORT` to an unused port if needed. For a live demo after the script ends, start the image separately using `podman run --rm -p 127.0.0.1:18000:8000 "$DEMO_IMAGE"`.
