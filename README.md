@@ -23,3 +23,20 @@ The script uses host port 18000 by default. Set `DEMO_PORT` to an unused port if
 ## Browser demonstration
 
 With Node.js 24 installed, run `node server.js` and open http://127.0.0.1:8000/ in a browser. The monitor probes /health every five seconds. Use the endpoint inspector to compare the JSON responses for /, /health and /missing. The home route serves HTML to browser requests and retains JSON for API clients.
+
+## Check the HTTP responses
+
+With the local server running, compare these requests against [server.js](server.js).
+
+| Request | Expected status | Response |
+| --- | --- | --- |
+| `GET /` with `Accept: text/html` | 200 | Browser dashboard |
+| `GET /health` | 200 | `{"status":"ok"}` |
+| `GET /missing` | 404 | `{"error":"Not found"}` |
+| `POST /health` | 405 | `Allow: GET` header |
+
+The server logs the method, path and status for each request. Compare those entries with the deployment logs from the workflow.
+
+## Author
+
+Aditya Basavaraj
