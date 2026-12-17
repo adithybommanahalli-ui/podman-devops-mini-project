@@ -2,6 +2,12 @@
 
 Every push or pull request runs the Node.js HTTP tests. Passing runs build an OCI image with Podman, retain the archive, and deploy the image to a temporary GitHub-hosted Linux runner. The demo records the HTTP response, Podman health status, application logs, an intentional stop, and successful recovery.
 
+## Illustrated walkthrough
+
+[![Follow a change from tests to a health check](docs/walkthrough.gif)](https://raw.githubusercontent.com/adithybommanahalli-ui/podman-devops-mini-project/main/docs/walkthrough.mp4)
+
+[Download the 12-second video with sound (MP4)](https://raw.githubusercontent.com/adithybommanahalli-ui/podman-devops-mini-project/main/docs/walkthrough.mp4)
+
 ## Local tests
 
 Run `node --test` with Node.js 24. No dependency installation is needed.
